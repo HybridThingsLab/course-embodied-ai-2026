@@ -138,36 +138,53 @@ def read_wav(path):
 
 
 class Whisper:
-    """Writes an utterance down. The model is loaded once, on this computer."""
+    """Writes an utterance down. The model is loaded once, on this computer, and runs on
+    its processor."""
 
     def __init__(self, model=MODEL, language="de"):
         # The model is public: no login is needed, and none that happens to be stored on
         # this computer is sent along (an expired one makes the download fail).
         os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
+        # Without a login the Hub answers each download with advice to set HF_TOKEN, and
+        # the library prints it as a warning. Nothing is wrong, so it is not shown. The
+        # library may set its logger's level only when it first downloads, from
+        # HF_HUB_VERBOSITY: so that as well as the level after the import.
+        os.environ.setdefault("HF_HUB_VERBOSITY", "error")
         try:
-            import ctranslate2
             from faster_whisper import WhisperModel
         except ImportError as e:
             raise SystemExit(f"{e}. Install the listener's packages first: double-click "
                              'setup-listen in the project folder (or: uv pip install -e '
                              '".[listen]")') from None
-        # Without a login the Hub answers each download with advice to set HF_TOKEN, and
-        # the library prints it as a warning. Nothing is wrong, so it is not shown.
         logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
         self.language = None if language in ("", "auto") else language
-        if ctranslate2.get_cuda_device_count():
-            where = {"device": "cuda", "compute_type": "float16"}
-        else:  # on Apple's processors floats are the faster way, elsewhere 8-bit numbers
-            apple = sys.platform == "darwin" and platform.machine() == "arm64"
-            where = {"device": "cpu", "compute_type": "float32" if apple else "int8",
-                     "cpu_threads": min(8, os.cpu_count() or 4)}
-        self.model = WhisperModel(model, **where)
+        # Always the processor, also where there is an NVIDIA graphics card. Left to
+        # itself the library takes the card, which also needs NVIDIA's cuBLAS and cuDNN,
+        # and few computers have those: the model then loads, and the first sentence
+        # fails with "Library cublas64_12.dll is not found or cannot be loaded".
+        # On Apple's processors floats are the faster way, elsewhere 8-bit numbers.
+        apple = sys.platform == "darwin" and platform.machine() == "arm64"
+        self.model = WhisperModel(model, device="cpu",
+                                  compute_type="float32" if apple else "int8",
+                                  cpu_threads=min(8, os.cpu_count() or 4))
 
     def write(self, samples):
         segments, _info = self.model.transcribe(
             samples, language=self.language, beam_size=1, vad_filter=True,
             condition_on_previous_text=False, without_timestamps=True)
         return " ".join(segment.text.strip() for segment in segments).strip()
+
+    def try_out(self):
+        """Writes down a second of silence, past the filter that would leave it out, so
+        that the model really runs: that it loads does not prove that it can write.
+        Returns the seconds it took."""
+        began = time.perf_counter()
+        segments, _info = self.model.transcribe(
+            np.zeros(RATE, dtype=np.float32), language=self.language, beam_size=1,
+            temperature=0.0, vad_filter=False, without_timestamps=True)
+        for _segment in segments:  # the model runs while they are read
+            pass
+        return time.perf_counter() - began
 
 
 class Teller:
@@ -295,17 +312,23 @@ def listen(args, stop):
 
 def prepare(model, language, out=print):
     """Before the first use (setup-listen): load the model, which downloads it the
-    first time, and say which microphones there are. Listens to nothing."""
+    first time, have it write down a second of silence, and say which microphones there
+    are. Listens to nothing."""
     size = SIZES.get(model)
     out(f"[listener] getting Whisper {model} ready"
         f"{f' (about {size} to download the first time)' if size else ''} ...")
     try:
-        Whisper(model, language)
+        whisper = Whisper(model, language)
     except SystemExit:
         raise
     except Exception as e:  # no connection, a full disk: said plainly
         raise SystemExit(f"Whisper {model} could not be loaded: {type(e).__name__}: {e}") from None
-    out(f"[listener] Whisper {model} is ready.")
+    try:
+        took = whisper.try_out()
+    except Exception as e:  # loaded, but it does not run on this computer
+        raise SystemExit(f"Whisper {model} was loaded but could not write anything down: "
+                         f"{type(e).__name__}: {e}") from None
+    out(f"[listener] Whisper {model} is ready (tried on a second of silence: {took:.1f} s).")
     try:
         import sounddevice
         names = [d["name"] for d in sounddevice.query_devices() if d["max_input_channels"] > 0]

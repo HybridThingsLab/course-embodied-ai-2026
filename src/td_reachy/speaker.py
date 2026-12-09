@@ -191,9 +191,12 @@ class Supertonic:
         # The model is public: no login is needed, and none that happens to be stored on
         # this computer is sent along (an expired one makes the download fail with 401).
         os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
-        supertonic = _need("supertonic")
         # Without a login the Hub answers each download with advice to set HF_TOKEN, and
-        # the library prints it as a warning. Nothing is wrong, so it is not shown.
+        # the library prints it as a warning. Nothing is wrong, so it is not shown. The
+        # library may set its logger's level only when it first downloads, from
+        # HF_HUB_VERBOSITY: so that as well as the level after the import.
+        os.environ.setdefault("HF_HUB_VERBOSITY", "error")
+        supertonic = _need("supertonic")
         logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
         if not (Path.home() / ".cache" / "supertonic3").is_dir():
             out("[speaker] downloading Supertonic 3 (385 MB, once) ...")
