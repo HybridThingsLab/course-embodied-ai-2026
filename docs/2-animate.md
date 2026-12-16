@@ -1,6 +1,7 @@
 # Animate
 
 Module 2: movements over time. Play clips such as yes, no and maybe, and make your own.
+Give a clip a sound, or play sounds on their own.
 
 Before: [Puppet](1-puppet.md). Next: [Sense](3-sense.md).
 
@@ -60,9 +61,35 @@ start to its end.
   on top.
 - **Output 2:** `running`, `done` and `timer_fraction` (0 to 1 while it plays), for
   example to start something when a clip ends.
+- **Sound**, on its Sound page: a sound from
+  [`touchdesigner/sounds`](../touchdesigner/sounds/README.md) that starts with the clip.
+  It plays to its own end, also when the clip is shorter; **Stop** stops both. With
+  **Loop** on it starts again with the clip once it has ended. Also on that page:
+  - **Play Sound**: the sound alone, to hear it.
+  - **Delay**: seconds from the start of the clip to the start of the sound.
+  - **Ends With the Clip**: the sound stops when the clip ends.
+  - **Sound Speed**: 2 plays it twice as fast and higher, 0.5 slower and lower.
+  - **Volume**, and **Output**: where it plays, one of this computer's sound outputs.
 
 For several clips, use one player per clip. It works with any channels, not only the
 robot's.
+
+## Playing a sound: the audio_player component
+
+[`audio_player.tox`](../touchdesigner/components/audio_player.tox) plays a sound file:
+once, in a loop, faster or slower.
+
+- **Sound** lists the files in [`touchdesigner/sounds`](../touchdesigner/sounds/README.md):
+  Pollen's sounds for the robot's emotions, and your own (`.wav`, `.mp3`, `.aif` or
+  `.aiff`). If your `.toe` is saved outside the project folder, set **Sounds Folder**.
+- **Play**, **Stop**, **Loop**, **Speed** (2 = twice as fast, and higher), and **Fade**:
+  the seconds over which it fades out after Stop. **Volume**, and **Output**: where it
+  plays, one of this computer's sound outputs.
+- **Input 1** (optional): a trigger. The sound plays when it goes from 0 to 1.
+- **Output 1:** `level`, how loud the sound is now, from 0 to 1. Rename it to a robot
+  channel and put it into `reachy_mapping`, and a part moves with the sound. Volume does
+  not change it.
+- **Output 2:** `running`, `done` and `timer_fraction`, as on a `clip_player`.
 
 ## Making a clip: the recorder component
 
