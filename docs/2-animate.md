@@ -98,9 +98,16 @@ On its **Play** page:
   the next fades in, over this many seconds, so one movement flows into the next. At 0
   the next clip starts at once.
 
-On its **Sound** page: **Sound 1** to **Sound 10**, a sound for each clip, from
-[`touchdesigner/sounds`](../touchdesigner/sounds/README.md). **Volume** and **Output**
-are for all of them.
+On its **Sound** page:
+
+- **Sound 1** to **Sound 10**: a sound for each clip, from
+  [`touchdesigner/sounds`](../touchdesigner/sounds/README.md). It starts with its clip
+  and plays to its own end.
+- **Delay 1** to **Delay 10**: seconds from the start of the clip to the start of its
+  sound.
+- **Volume** and **Output** are for all of them.
+
+Its input and outputs:
 
 - **Input 1** (optional): a trigger. It starts from Clip 1 when it goes from 0 to 1.
 - **Output 1:** the clips' channels, 0 while nothing plays, as a `clip_player`'s.
