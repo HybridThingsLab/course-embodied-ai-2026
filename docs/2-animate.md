@@ -71,8 +71,43 @@ start to its end.
   - **Sound Speed**: 2 plays it twice as fast and higher, 0.5 slower and lower.
   - **Volume**, and **Output**: where it plays, one of this computer's sound outputs.
 
-For several clips, use one player per clip. It works with any channels, not only the
-robot's.
+For several clips at once, use one player per clip; for clips one after the other, a
+`clip_sequence`. It works with any channels, not only the robot's.
+
+## Clips one after another: the clip_sequence component
+
+[`clip_sequence.tox`](../touchdesigner/components/clip_sequence.tox) plays up to ten
+clips one after the other, with a pause after each if you like. In `02_animate.toe`,
+drag it into the network and wire its first output into `clips`, below `library`.
+
+On its **Sequence** page:
+
+- **Clip 1** to **Clip 10** list the files in
+  [`touchdesigner/clips`](../touchdesigner/clips/README.md), as on a `clip_player`. An
+  empty one is left out.
+- **Pause 1** to **Pause 10**: seconds to wait after that clip. Output 1 goes back to 0
+  meanwhile, so the robot rests. The pause after the last clip comes, with **Loop** on,
+  before Clip 1 plays again.
+
+On its **Play** page:
+
+- **Play** starts from Clip 1, **Stop** also ends a pause. **Status** says which clip or
+  pause it is at.
+- **Loop**, and **Speed**: the clips' speed; the pauses stay in seconds.
+- **Fade**: where one clip follows another without a pause, the first fades out while
+  the next fades in, over this many seconds, so one movement flows into the next. At 0
+  the next clip starts at once.
+
+On its **Sound** page: **Sound 1** to **Sound 10**, a sound for each clip, from
+[`touchdesigner/sounds`](../touchdesigner/sounds/README.md). **Volume** and **Output**
+are for all of them.
+
+- **Input 1** (optional): a trigger. It starts from Clip 1 when it goes from 0 to 1.
+- **Output 1:** the clips' channels, 0 while nothing plays, as a `clip_player`'s.
+- **Output 2:** `done`, `running` and `step` (1 to 10). Wire it into the input of a
+  second `clip_sequence`: that one starts when this one is done.
+
+Set everything on its own pages: the `clip_player`s inside follow them.
 
 ## Playing a sound: the audio_player component
 

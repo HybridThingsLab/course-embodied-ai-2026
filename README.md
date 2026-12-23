@@ -52,6 +52,7 @@ network.
 | [`reachy_model`](docs/1-puppet.md#without-a-robot-the-reachy_model-component) | The robot as a 3D model. Needs no robot and no setup. |
 | [`reachy_mapping`](docs/1-puppet.md#the-reachy_mapping-component) | A value from 0 to 1, named like a robot channel, into how far that part goes: an in (0 and 1 to start) and an out for each part, on its Mapping page. Everything in `01_puppet.toe` goes through it, right before the hub; in the starters after it the typed pose, the face, the voice and the thinking tilt do, and so does a value of your own. |
 | [`clip_player`](docs/2-animate.md#playing-a-clip-the-clip_player-component) | Plays a clip, and a sound with it if you choose one. |
+| [`clip_sequence`](docs/2-animate.md#clips-one-after-another-the-clip_sequence-component) | Plays up to ten clips one after the other, with a pause after each. |
 | [`audio_player`](docs/2-animate.md#playing-a-sound-the-audio_player-component) | Plays a sound, and says how loud it is. |
 | [`recorder`](docs/2-animate.md#making-a-clip-the-recorder-component) | Makes a clip. |
 | [`face_signal`](docs/3-sense.md#a-face-the-face_signal-component) | A face in front of the camera. |
